@@ -1,202 +1,202 @@
 [
   {
-    "english": "baby",
-    "japanese": "赤ちゃん、赤ん坊",
-    "category": "people"
+    "english": "month",
+    "japanese": "(年月の)月",
+    "category": "month"
   },
   {
-    "english": "boy",
-    "japanese": "男の子",
-    "category": "people"
+    "english": "January",
+    "japanese": "1月",
+    "category": "month"
   },
   {
-    "english": "girl",
-    "japanese": "女の子",
-    "category": "people"
+    "english": "February",
+    "japanese": "2月",
+    "category": "month"
   },
   {
-    "english": "man",
-    "japanese": "男性、男の人",
-    "category": "people"
+    "english": "March",
+    "japanese": "3月",
+    "category": "month"
   },
   {
-    "english": "woman",
-    "japanese": "女性、女の人",
-    "category": "people"
+    "english": "April",
+    "japanese": "4月",
+    "category": "month"
   },
   {
-    "english": "person",
-    "japanese": "人",
-    "category": "people"
+    "english": "May",
+    "japanese": "5月",
+    "category": "month"
   },
   {
-    "english": "birthday",
-    "japanese": "誕生日",
-    "category": "party"
+    "english": "June",
+    "japanese": "6月",
+    "category": "month"
   },
   {
-    "english": "present",
-    "japanese": "贈り物、プレゼント",
-    "category": "party"
+    "english": "July",
+    "japanese": "7月",
+    "category": "month"
   },
   {
-    "english": "party",
-    "japanese": "パーティー",
-    "category": "party"
+    "english": "August",
+    "japanese": "8月",
+    "category": "month"
   },
   {
-    "english": "sweets",
-    "japanese": "お菓子",
-    "category": "party"
+    "english": "September",
+    "japanese": "9月",
+    "category": "month"
   },
   {
-    "english": "candy",
-    "japanese": "あめ、キャンディー",
-    "category": "party"
+    "english": "October",
+    "japanese": "10月",
+    "category": "month"
   },
   {
-    "english": "cake",
-    "japanese": "ケーキ",
-    "category": "party"
+    "english": "November",
+    "japanese": "11月",
+    "category": "month"
   },
   {
-    "english": "chocolate",
-    "japanese": "チョコレート",
-    "category": "party"
+    "english": "December",
+    "japanese": "12月",
+    "category": "month"
   },
   {
-    "english": "ice cream",
-    "japanese": "アイスクリーム",
-    "category": "party"
+    "english": "vacation",
+    "japanese": "休み、休暇",
+    "category": "trip"
   },
   {
-    "english": "music",
-    "japanese": "音楽",
-    "category": "music"
+    "english": "holiday",
+    "japanese": "休日",
+    "category": "trip"
   },
   {
-    "english": "concert",
-    "japanese": "コンサート",
-    "category": "music"
+    "english": "weekend",
+    "japanese": "週末",
+    "category": "trip"
   },
   {
-    "english": "musician",
-    "japanese": "音楽家",
-    "category": "music"
+    "english": "sightseeing",
+    "japanese": "観光、見物",
+    "category": "trip"
   },
   {
-    "english": "song",
-    "japanese": "歌",
-    "category": "music"
+    "english": "tour",
+    "japanese": "旅行、ツアー",
+    "category": "trip"
   },
   {
-    "english": "voice",
-    "japanese": "声",
-    "category": "music"
+    "english": "guide",
+    "japanese": "案内人、ガイド",
+    "category": "trip"
   },
   {
-    "english": "violin",
-    "japanese": "バイオリン",
-    "category": "music"
+    "english": "trip",
+    "japanese": "旅行",
+    "category": "trip"
   },
   {
-    "english": "guitar",
-    "japanese": "ギター",
-    "category": "music"
+    "english": "festival",
+    "japanese": "祭り、祭典",
+    "category": "trip"
   },
   {
-    "english": "game",
-    "japanese": "試合、ゲーム",
-    "category": "team"
+    "english": "passport",
+    "japanese": "パスポート",
+    "category": "trip"
   },
   {
-    "english": "team",
-    "japanese": "チーム",
-    "category": "team"
+    "english": "plan",
+    "japanese": "計画、予定",
+    "category": "trip"
   },
   {
-    "english": "member",
-    "japanese": "一員、メンバー",
-    "category": "team"
+    "english": "train",
+    "japanese": "列車、電車",
+    "category": "vehicle"
   },
   {
-    "english": "player",
-    "japanese": "選手、演奏者",
-    "category": "team"
+    "english": "bus",
+    "japanese": "バス",
+    "category": "vehicle"
   },
   {
-    "english": "play",
-    "japanese": "(スポーツ・演奏を)する",
+    "english": "car",
+    "japanese": "車",
+    "category": "vehicle"
+  },
+  {
+    "english": "ship",
+    "japanese": "船",
+    "category": "vehicle"
+  },
+  {
+    "english": "travel",
+    "japanese": "旅、旅をする",
     "category": "verb"
   },
   {
-    "english": "love",
-    "japanese": "(を)愛する、(が)大好きである",
+    "english": "stay",
+    "japanese": "滞在、滞在する",
     "category": "verb"
   },
   {
-    "english": "call",
-    "japanese": "(に)電話をする、(を)呼ぶ",
+    "english": "visit",
+    "japanese": "訪問、(を)訪問する",
     "category": "verb"
   },
   {
-    "english": "study",
-    "japanese": "(を)勉強する、研究する",
+    "english": "ride",
+    "japanese": "(~に)乗る",
     "category": "verb"
   },
   {
-    "english": "wash",
-    "japanese": "(を)洗う、押し流す",
+    "english": "use",
+    "japanese": "(を)使う",
     "category": "verb"
   },
   {
-    "english": "big",
-    "japanese": "大きい",
-    "category": "adj"
+    "english": "know",
+    "japanese": "(を)知っている、わかる",
+    "category": "verb"
   },
   {
-    "english": "small",
-    "japanese": "小さい",
-    "category": "adj"
+    "english": "find",
+    "japanese": "(を)見つける",
+    "category": "verb"
   },
   {
-    "english": "new",
-    "japanese": "新しい",
-    "category": "adj"
+    "english": "work",
+    "japanese": "働く、仕事をする",
+    "category": "verb"
   },
   {
-    "english": "old",
-    "japanese": "古い",
-    "category": "adj"
+    "english": "watch",
+    "japanese": "(を)見る",
+    "category": "verb"
   },
   {
-    "english": "junior",
-    "japanese": "年下の、下級の",
-    "category": "adj"
+    "english": "stand",
+    "japanese": "立つ、立っている",
+    "category": "verb"
   },
   {
-    "english": "senior",
-    "japanese": "年上の、上級の",
-    "category": "adj"
+    "english": "leave",
+    "japanese": "(を)出発する、出る、去る",
+    "category": "verb"
   },
   {
-    "english": "Happy Birthday!",
-    "japanese": "お誕生日おめでとう。",
-    "category": "phrase"
+    "english": "turn",
+    "japanese": "曲がる、(を)回す",
+    "category": "verb"
   },
   {
-    "english": "Happy New Year!",
-    "japanese": "新年おめでとうございます。",
-    "category": "phrase"
-  },
-  {
-    "english": "May I help you?",
-    "japanese": "いらっしゃいませ。",
-    "category": "phrase"
-  },
-  {
-    "english": "Here it is.",
-    "japanese": "はい、どうぞ。",
-    "category": "phrase"
+    "english": "spend",
+    "japanese": "(時間を)過ごす、(を)使う、費やす、かける",
+    "category": "verb"
   }
 ]

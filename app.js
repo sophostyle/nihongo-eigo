@@ -16,6 +16,7 @@
     countOptions: document.getElementById("count-options"),
     startBtn: document.getElementById("start-btn"),
     startHint: document.getElementById("start-hint"),
+    mistakeHint: document.getElementById("mistake-hint"),
 
     progressText: document.getElementById("progress-text"),
     scoreText: document.getElementById("score-text"),
@@ -54,6 +55,13 @@
 
   const SPEECH_SUPPORTED = "speechSynthesis" in window;
 
+  /* ---------- まちがえた問題の記録（mistakes.js） ---------- */
+  const MEMO = "nihongo-eigo";
+  // 単語（文）ごとに記録する。words.json を差しかえても、同じ単語なら記録が続く
+  function idOf(w) {
+    return w.english + "|" + w.japanese;
+  }
+
   /* ---------- データ読み込み ---------- */
   async function loadWords() {
     try {
@@ -80,6 +88,7 @@
       }
 
       el.startHint.textContent = `全 ${valid.length} 語を読み込みました。`;
+      el.mistakeHint.textContent = Mistakes.hint(MEMO, valid, idOf);
       el.startBtn.disabled = false;
     } catch (err) {
       console.error(err);
@@ -154,9 +163,8 @@
   }
 
   function pickSessionWords(count) {
-    const pool = shuffle(state.allWords);
-    if (count === "all") return pool;
-    return pool.slice(0, Math.min(count, pool.length));
+    // 前にまちがえた問題を、10問中3問まで混ぜる
+    return Mistakes.mix(MEMO, shuffle(state.allWords), count, idOf);
   }
 
   /* ---------- 画面遷移・レンダリング ---------- */
@@ -218,6 +226,7 @@
     el.submitBtn.disabled = true;
 
     const isCorrect = isAnswerCorrect(userAnswerRaw, word.english);
+    Mistakes.record(MEMO, idOf(word), isCorrect);
 
     if (isCorrect) {
       state.correctCount++;

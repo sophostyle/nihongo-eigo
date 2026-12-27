@@ -23,6 +23,11 @@
       <div id="data-status" class="data-status" aria-live="polite"></div>
 
       <fieldset class="count-field">
+        <legend>回（いくつでも選べます）</legend>
+        <div class="count-options round-options" id="round-options" role="group" aria-label="回"></div>
+      </fieldset>
+
+      <fieldset class="count-field">
         <legend>出題数</legend>
         <div class="count-options" id="count-options" role="radiogroup" aria-label="出題数">
           <button type="button" class="count-btn" data-count="10">10問</button>
@@ -107,6 +112,7 @@
       <div class="result-actions">
         <button type="button" id="review-btn" class="btn btn-secondary btn-large hidden">間違えた問題だけ復習する</button>
         <button type="button" id="retry-btn" class="btn btn-primary btn-large">もう一度挑戦</button>
+        <button type="button" id="home-btn" class="btn btn-large btn-home">回を選びなおす</button>
       </div>
     </div>
   </section>

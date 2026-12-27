@@ -13,6 +13,7 @@
     screenResult: document.getElementById("screen-result"),
 
     dataStatus: document.getElementById("data-status"),
+    roundOptions: document.getElementById("round-options"),
     countOptions: document.getElementById("count-options"),
     startBtn: document.getElementById("start-btn"),
     startHint: document.getElementById("start-hint"),
@@ -39,11 +40,13 @@
     wrongList: document.getElementById("wrong-list"),
     reviewBtn: document.getElementById("review-btn"),
     retryBtn: document.getElementById("retry-btn"),
+    homeBtn: document.getElementById("home-btn"),
   };
 
   /* ---------- 状態 ---------- */
   const state = {
     allWords: [],
+    selectedRounds: [],     // 選択中の回（空 = すべて）
     selectedCount: 20,
     sessionWords: [],
     currentIndex: 0,
@@ -87,8 +90,8 @@
         el.dataStatus.textContent = `注意: words.json 内に読み込めない項目が ${data.length - valid.length} 件ありました。`;
       }
 
-      el.startHint.textContent = `全 ${valid.length} 語を読み込みました。`;
-      el.mistakeHint.textContent = Mistakes.hint(MEMO, valid, idOf);
+      state.selectedRounds = loadRounds();
+      renderRoundOptions();
       el.startBtn.disabled = false;
     } catch (err) {
       console.error(err);
@@ -164,7 +167,7 @@
 
   function pickSessionWords(count) {
     // 前にまちがえた問題を、10問中3問まで混ぜる
-    return Mistakes.mix(MEMO, shuffle(state.allWords), count, idOf);
+    return Mistakes.mix(MEMO, shuffle(wordsInSelectedRounds()), count, idOf);
   }
 
   /* ---------- 画面遷移・レンダリング ---------- */
@@ -172,6 +175,54 @@
     el.screenStart.classList.toggle("hidden", name !== "start");
     el.screenQuiz.classList.toggle("hidden", name !== "quiz");
     el.screenResult.classList.toggle("hidden", name !== "result");
+  }
+
+  /* ---------- 回の選択（words.json の round からボタンを作る） ---------- */
+  const ROUNDS_KEY = "rounds-v1:" + MEMO;
+
+  function roundList() {
+    return Array.from(new Set(state.allWords.map((w) => w.round).filter(Number.isInteger)));
+  }
+
+  // 前に選んだ回を思い出す。はじめてのときは最初の回だけ
+  function loadRounds() {
+    const rounds = roundList();
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(ROUNDS_KEY));
+      if (Array.isArray(saved)) {
+        const kept = saved.filter((r) => rounds.includes(r));
+        if (saved.length === 0 || kept.length > 0) return kept;
+      }
+    } catch (e) { /* 読めないときは最初の回にする */ }
+    return rounds.slice(0, 1);
+  }
+
+  function saveRounds() {
+    try {
+      window.localStorage.setItem(ROUNDS_KEY, JSON.stringify(state.selectedRounds));
+    } catch (e) { /* 保存できないときは何もしない */ }
+  }
+
+  function wordsInSelectedRounds() {
+    if (state.selectedRounds.length === 0) return state.allWords;
+    return state.allWords.filter((w) => state.selectedRounds.includes(w.round));
+  }
+
+  function renderRoundOptions() {
+    el.roundOptions.innerHTML = "";
+    ["all", ...roundList()].forEach((round) => {
+      const btn = document.createElement("button");
+      const selected = round === "all" ? state.selectedRounds.length === 0 : state.selectedRounds.includes(round);
+      btn.type = "button";
+      btn.className = "count-btn" + (selected ? " is-selected" : "");
+      btn.dataset.round = round;
+      btn.setAttribute("aria-pressed", String(selected));
+      btn.textContent = round === "all" ? "すべて" : `第${round}回`;
+      el.roundOptions.appendChild(btn);
+    });
+    const words = wordsInSelectedRounds();
+    el.startHint.textContent = `選んだ範囲：${words.length} 語`;
+    el.mistakeHint.textContent = Mistakes.hint(MEMO, words, idOf);
   }
 
   function renderCountOptions() {
@@ -225,7 +276,9 @@
     el.answerInput.disabled = true;
     el.submitBtn.disabled = true;
 
-    const isCorrect = isAnswerCorrect(userAnswerRaw, word.english);
+    // also：同じ日本語になる別の単語（movie と film など）も正解にする
+    const other = (word.also || []).find((w) => isAnswerCorrect(userAnswerRaw, w));
+    const isCorrect = isAnswerCorrect(userAnswerRaw, word.english) || Boolean(other);
     Mistakes.record(MEMO, idOf(word), isCorrect);
 
     if (isCorrect) {
@@ -233,6 +286,12 @@
       el.answerInput.classList.add("is-correct");
       el.feedback.className = "feedback is-correct";
       el.feedback.textContent = "正解！";
+      if (other) {
+        const note = document.createElement("span");
+        note.className = "feedback-sub";
+        note.textContent = `この問題の単語は ${word.english} です。どちらでも正解です。`;
+        el.feedback.appendChild(note);
+      }
     } else {
       el.answerInput.classList.add("is-wrong");
       el.feedback.className = "feedback is-wrong";
@@ -240,6 +299,7 @@
       state.wrongWords.push({
         english: word.english,
         japanese: word.japanese,
+        also: word.also,
         userAnswer: userAnswerRaw.trim(),
       });
     }
@@ -327,7 +387,7 @@
     if (reviewSource.length === 0) return;
 
     // 復習セッションでは japanese/english をそのまま単語として再利用
-    state.sessionWords = shuffle(reviewSource.map((w) => ({ english: w.english, japanese: w.japanese })));
+    state.sessionWords = shuffle(reviewSource.map((w) => ({ english: w.english, japanese: w.japanese, also: w.also })));
     state.currentIndex = 0;
     state.correctCount = 0;
     state.wrongWords = [];
@@ -335,6 +395,22 @@
     showScreen("quiz");
     renderQuestion();
   }
+
+  el.roundOptions.addEventListener("click", (e) => {
+    const btn = e.target.closest(".count-btn");
+    if (!btn) return;
+    const round = Number(btn.dataset.round);
+    if (btn.dataset.round === "all") state.selectedRounds = [];
+    else if (state.selectedRounds.includes(round)) state.selectedRounds = state.selectedRounds.filter((r) => r !== round);
+    else state.selectedRounds = [...state.selectedRounds, round];
+    saveRounds();
+    renderRoundOptions();
+  });
+
+  el.homeBtn.addEventListener("click", () => {
+    renderRoundOptions();
+    showScreen("start");
+  });
 
   el.countOptions.addEventListener("click", (e) => {
     const btn = e.target.closest(".count-btn");

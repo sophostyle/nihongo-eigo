@@ -400,3 +400,8 @@ button, input { font-family: inherit; }
 /* ===== まちがえた問題の案内（mistakes.js） ===== */
 .mistake-hint { margin-top: 6px; color: var(--color-wrong, #B3423A); font-weight: 600; }
 .mistake-hint:empty { display: none; }
+
+/* ===== 回の選択 ===== */
+.round-options { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.round-options .count-btn { padding: 11px 2px; font-size: 13px; }
+.btn-home { margin-top: 12px; background: transparent; color: var(--color-primary-dark); border: 1.5px solid var(--color-border); }

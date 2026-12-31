@@ -1,5 +1,5 @@
 /* =========================================================
-   mistakes.js - まちがえた問題を覚えておいて、次から混ぜて出す
+   mistakes.js - まちがえた問題を覚えておいて、それだけを出せるようにする
    （社会・理科・英語のアプリで同じファイルを使っています）
 
    記録はこの端末のブラウザの中（localStorage）だけに残ります。
@@ -7,20 +7,23 @@
 
    ・まちがえた問題は「まだ覚えていない問題」として記録する
    ・あとで 2 回続けて正解したら記録から消す（覚えた扱い）
-   ・出題するとき、10問中3問（3割）まで、記録にある問題を混ぜる
-     （「すべて」を選んだときは全部出るので、混ぜる必要はない）
+   ・ふつうの出題には混ぜない。スタート画面の「まちがえた問題だけ」ボタン
+     （#mistake-btn）を押したときに、選んだ範囲の記録にある問題だけを出す
 
    使い方（app.js から）:
-     Mistakes.mix("アプリ名", シャッフル済みの候補, 出題数, 問題→ID)
+     Mistakes.showButton("アプリ名", 候補, 問題→ID)   … スタート画面のボタンの更新
+     Mistakes.setOnly(true / false)   … まちがえた問題だけを出すか
+     Mistakes.pick("アプリ名", シャッフル済みの候補, 出題数, 問題→ID)
      Mistakes.record("アプリ名", ID, 正解したか)
-     Mistakes.hint("アプリ名", 候補, 問題→ID)   … スタート画面の案内文
+     Mistakes.showRetry("アプリ名", 候補, 問題→ID)    … 結果画面のボタンの更新
    ========================================================= */
 (function () {
   "use strict";
 
   var PREFIX = "mistakes-v1:";
-  var MIX_RATE = 0.3;      // 10問中3問
   var STREAK_TO_CLEAR = 2; // 2回続けて正解したら覚えた扱い
+
+  var only = false;        // 「まちがえた問題だけ」で出しているか
 
   function load(app) {
     try {
@@ -77,27 +80,55 @@
 
   function pendingIn(app, pool, idOf) {
     var data = load(app);
-    return pool.filter(function (q) { return Object.prototype.hasOwnProperty.call(data, idOf(q)); });
+    var seen = {};
+    return pool.filter(function (q) {
+      var id = idOf(q);
+      if (seen["#" + id]) return false; // 同じ問題が2つの範囲にあっても1問と数える
+      seen["#" + id] = true;
+      return Object.prototype.hasOwnProperty.call(data, id);
+    });
   }
 
+  function setOnly(value) { only = Boolean(value); }
+  function isOnly() { return only; }
+
   // 出題する問題を選ぶ。pool はシャッフル済みの候補
-  function mix(app, pool, count, idOf) {
-    if (count === "all" || pool.length <= count) return pool;
-    var maxReview = Math.round(count * MIX_RATE);
-    var review = shuffle(pendingIn(app, pool, idOf)).slice(0, maxReview);
-    var rest = pool.filter(function (q) { return review.indexOf(q) < 0; })
-                   .slice(0, count - review.length);
-    return shuffle(review.concat(rest));
+  function pick(app, pool, count, idOf) {
+    var from = only ? shuffle(pendingIn(app, pool, idOf)) : pool;
+    if (count === "all" || from.length <= count) return from;
+    return shuffle(from.slice(0, count));
   }
 
   function isPending(app, id) {
     return Object.prototype.hasOwnProperty.call(load(app), id);
   }
 
-  // スタート画面の案内文（記録がなければ空文字）
-  function hint(app, pool, idOf) {
+  function setText(id, text) {
+    var node = document.getElementById(id);
+    if (node) node.textContent = text;
+  }
+
+  // スタート画面：選んだ範囲に記録があるときだけ「まちがえた問題だけ」ボタンを出す
+  function showButton(app, pool, idOf) {
     var n = pendingIn(app, pool, idOf).length;
-    return n > 0 ? "前にまちがえた問題が " + n + " 問あります（10問なら3問まで混ぜて出します）。" : "";
+    var btn = document.getElementById("mistake-btn");
+    if (btn) {
+      btn.textContent = "まちがえた問題だけ（" + n + "問）";
+      btn.classList.toggle("hidden", n === 0);
+    }
+    setText("mistake-hint", n > 0 ? "2回続けて正解すると、ここから消えます。" : "");
+  }
+
+  // 結果画面：「まちがえた問題だけ」のときは残りの数を出し、残りがなければボタンを消す
+  function showRetry(app, pool, idOf) {
+    var btn = document.getElementById("retry-btn");
+    if (!btn) return;
+    var n = pendingIn(app, pool, idOf).length;
+    btn.textContent = only ? "まちがえた問題をもう一度（残り " + n + "問）" : "もう一度挑戦";
+    btn.classList.toggle("hidden", only && n === 0);
+    // 似たボタンが2つ並ばないように、このときは「間違えた問題だけ復習する」を隠す
+    var review = document.getElementById("review-btn");
+    if (only && review) review.classList.add("hidden");
   }
 
   // iPhone などで記録が自動で消されにくくなるよう、保存の継続をお願いしておく
@@ -108,8 +139,11 @@
   window.Mistakes = {
     record: record,
     undoWrong: undoWrong,
-    mix: mix,
-    hint: hint,
+    pick: pick,
+    setOnly: setOnly,
+    isOnly: isOnly,
+    showButton: showButton,
+    showRetry: showRetry,
     isPending: isPending,
   };
 })();

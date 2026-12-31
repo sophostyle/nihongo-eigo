@@ -405,3 +405,6 @@ button, input { font-family: inherit; }
 .round-options { grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .round-options .count-btn { padding: 11px 2px; font-size: 13px; }
 .btn-home { margin-top: 12px; background: transparent; color: var(--color-primary-dark); border: 1.5px solid var(--color-border); }
+
+/* ===== まちがえた問題だけ（mistakes.js） ===== */
+.mistake-btn { margin: 12px 0 0; }

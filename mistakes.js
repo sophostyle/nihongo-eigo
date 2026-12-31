@@ -6,7 +6,7 @@
    サーバーには何も送りません。
 
    ・まちがえた問題は「まだ覚えていない問題」として記録する
-   ・あとで 2 回続けて正解したら記録から消す（覚えた扱い）
+   ・あとで 1 回正解したら記録から消す（覚えた扱い）
    ・ふつうの出題には混ぜない。スタート画面の「まちがえた問題だけ」ボタン
      （#mistake-btn）を押したときに、選んだ範囲の記録にある問題だけを出す
 
@@ -21,7 +21,6 @@
   "use strict";
 
   var PREFIX = "mistakes-v1:";
-  var STREAK_TO_CLEAR = 2; // 2回続けて正解したら覚えた扱い
 
   var only = false;        // 「まちがえた問題だけ」で出しているか
 
@@ -58,24 +57,18 @@
     var data = load(app);
     var e = data[id];
     if (!correct) {
-      data[id] = { w: (e ? e.w : 0) + 1, s: 0, t: Date.now() };
+      data[id] = { w: (e ? e.w : 0) + 1, t: Date.now() };
     } else if (e) {
-      e.s = (e.s || 0) + 1;
-      if (e.s >= STREAK_TO_CLEAR) delete data[id];
+      delete data[id];
     } else {
       return; // 記録にない問題の正解は、何も残さない
     }
     save(app, data);
   }
 
-  // 自分で「正解にする」に直したとき：直前の「まちがえた」を取り消す
+  // 自分で「正解にする」に直したとき：正解したのと同じなので記録から消す
   function undoWrong(app, id) {
-    var data = load(app);
-    var e = data[id];
-    if (!e) return;
-    if (e.w <= 1) delete data[id];
-    else { e.w -= 1; e.s = 0; }
-    save(app, data);
+    record(app, id, true);
   }
 
   function pendingIn(app, pool, idOf) {
@@ -116,7 +109,7 @@
       btn.textContent = "まちがえた問題だけ（" + n + "問）";
       btn.classList.toggle("hidden", n === 0);
     }
-    setText("mistake-hint", n > 0 ? "2回続けて正解すると、ここから消えます。" : "");
+    setText("mistake-hint", n > 0 ? "正解すると、ここから消えます。" : "");
   }
 
   // 結果画面：「まちがえた問題だけ」のときは残りの数を出し、残りがなければボタンを消す
